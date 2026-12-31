@@ -103,6 +103,14 @@ user data).
 - **Research** — continual learning (eval-gated adapters with rollback),
   efficiency, and model compression so the angel can run on smaller hardware
 
+## License
+
+[Apache License 2.0](LICENSE) — Copyright 2026 Basil Labib (Raksha).
+
+Build on it freely, including commercially, provided you keep the attribution
+notices. Raksha retains copyright in its own code and may offer separate
+commercial licenses alongside this one.
+
 ## Privacy
 
 The agent runs locally and sets no cookies; your preferences, logs and
