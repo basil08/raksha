@@ -119,7 +119,8 @@ conversations never leave your machine. The website's privacy policy is at
 
 ## The website
 
-The source for getraksha.online lives in [`site/`](site/) — a pure static
-site (React via CDN + in-browser Babel, no build step). Netlify publishes
-from `site/` per `site/netlify.toml`. The site shares this repo's design
-language and links back to this repository from its Contribute page.
+The source for getraksha.online lives in [`site/`](site/): an
+[Astro](https://astro.build) site with a few React components, built to static
+files. Run it with `cd site && npm install && npm run dev`. Netlify builds and
+publishes it per `site/netlify.toml`. The site shares this repo's design
+language and links back to this repository from its Terms page.

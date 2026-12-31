@@ -1,5 +1,5 @@
-/* global React */
-const { useEffect, useRef, useState } = React;
+import { useEffect, useRef, useState } from 'react';
+import { Emblem, Motes, reducedMotion, useInView } from './art.jsx';
 
 // ---------- Vision: the manifesto lights up word by word as you scroll ----------
 const MANIFESTO =
@@ -9,13 +9,13 @@ const MANIFESTO =
   'enough to ask when it isn’t sure. Not an assistant that obeys whoever is typing. ' +
   'An angel that knows exactly whom it serves.';
 
-function Vision() {
+export function Vision() {
   const ref = useRef(null);
-  const [lit, setLit] = useState(window.reducedMotion() ? 1 : 0);
+  const [lit, setLit] = useState(0);
   const words = MANIFESTO.split(' ');
 
   useEffect(() => {
-    if (window.reducedMotion()) return;
+    if (reducedMotion()) { setLit(1); return; }
     let raf = 0;
     const onScroll = () => {
       cancelAnimationFrame(raf);
@@ -50,28 +50,27 @@ function Vision() {
 // `focus` is the horizontal object-position that keeps the subject in frame when phones crop to 4:3.
 const DAY = [
   { img: 'day-0630', focus: '50%', alt: 'Morning sun pouring through the windows of a quiet wooden room',
-    time: '6:30 am',  title: 'Your morning, distilled.', body: '214 messages arrived overnight. It answered 160 the way you would have, set 43 aside for later, and kept 11 for you.' },
+    time: '6:30 am',  title: 'Your morning, distilled.', body: 'It goes back through its own notes and writes you a short briefing: what it has learned, and what is waiting for your decision.' },
   { img: 'day-0740', focus: '55%', alt: 'A woman resting her chin on her hand by a bright window, deep in thought',
-    time: '7:40 am',  title: 'A call came in your brother’s voice.', body: 'He needed money, urgently. It wasn’t him. Your angel ended the call, then warned the real one that someone is wearing his voice.' },
+    time: '7:40 am',  title: 'A message felt wrong.', body: 'Your bank, apparently, needs your PIN today. You paste the message in and ask. It tells you what gives the scam away.' },
   { img: 'day-1005', focus: '72%', alt: 'A woman writing at a desk among plants, the city behind her in daylight',
-    time: '10:05 am', title: 'It drafted the hard email.', body: 'It wrote the way you write on your best day: kind, direct, a little funny. You changed one word and sent it.' },
+    time: '10:05 am', title: 'It drafted the hard email.', body: 'You pasted in the one you had been avoiding. It wrote a reply using the rules you have taught it. You changed one word and sent it yourself.' },
   { img: 'day-1330', focus: '60%', alt: 'A lone figure on a bright city overpass under a clear midday sky',
-    time: '1:30 pm',  title: 'It asked you one question.', body: '“Would you rather the launch ship late, or ship small?” That was the only thing it needed from you all day.' },
+    time: '1:30 pm',  title: 'It asked you one question.', body: '“Should every invoice be checked before it is filed?” When what you do points two ways, it asks instead of guessing.' },
   { img: 'day-1720', focus: '35%', alt: 'Someone at a railing watching the sun set over the city lights',
-    time: '5:20 pm',  title: 'Your city voted, and you were there.', body: 'It read all 340 pages of the transit plan, spoke for you as you would have, and left you a two-line note on how you voted.' },
+    time: '5:20 pm',  title: 'A file landed in Downloads.', body: 'It noticed the new arrival and suggested what to do with it. You say yes or not now. It never touches the file itself.' },
   { img: 'day-2350', focus: '85%', alt: 'A figure looking up at a starry blue night over a sleeping city',
-    time: '11:50 pm', title: 'It daydreamed.', body: 'While you slept, it found a thread between a note you wrote in 2019 and a paper published this morning, and saved it for when you wake.' },
+    time: '11:50 pm', title: 'It slept on it.', body: 'It looked back over the day and drafted a few rules about how you like things done, with the evidence for each. None is kept until you say so.' },
 ];
 
-function ADay() {
+export function ADay() {
   const ref = useRef(null);
-  const inView = window.useInView(ref, 0.35);
+  const inView = useInView(ref, 0.35);
   const [idx, setIdx] = useState(0);
   const [touched, setTouched] = useState(false);
-  const ev = DAY[idx];
 
   useEffect(() => {
-    if (!inView || touched || window.reducedMotion()) return;
+    if (!inView || touched || reducedMotion()) return;
     const id = setInterval(() => setIdx(i => (i + 1) % DAY.length), 6500);
     return () => clearInterval(id);
   }, [inView, touched]);
@@ -83,12 +82,11 @@ function ADay() {
       <div className="container">
         <header className="section-head">
           <h2>What Would a Day with Raksha Look Like?</h2>
-          <p>Most of what your angel does, you never see. This is one ordinary day of it.</p>
         </header>
         <div className="day-grid">
           <ol className="day-times" role="tablist" aria-label="Moments in the day">
             {DAY.map((d, i) => (
-              <li key={d.time}>
+              <li key={d.time} role="presentation">
                 <button role="tab" aria-selected={i === idx} className={i === idx ? 'on' : ''} onClick={() => pick(i)}>
                   <span className="t">{d.time}</span>
                   <span className="s">{d.title}</span>
@@ -102,8 +100,8 @@ function ADay() {
                 <img
                   key={d.img}
                   className={i === idx ? 'on' : ''}
-                  src={`media/${d.img}.jpg`}
-                  srcSet={`media/${d.img}-800.jpg 800w, media/${d.img}.jpg 1280w`}
+                  src={`/media/${d.img}.jpg`}
+                  srcSet={`/media/${d.img}-800.jpg 800w, /media/${d.img}.jpg 1280w`}
                   sizes="(max-width: 860px) 100vw, 900px"
                   alt={i === idx ? d.alt : ''}
                   aria-hidden={i === idx ? undefined : 'true'}
@@ -112,10 +110,13 @@ function ADay() {
                 />
               ))}
             </div>
-            <div className="day-caption" key={idx} role="tabpanel" aria-live="polite">
-              <h3>{ev.title}</h3>
-              <p>{ev.body}</p>
-            </div>
+            {/* All six stories are in the page, so search engines and no-JS readers get them. */}
+            {DAY.map((d, i) => (
+              <div className="day-caption" key={d.img} role="tabpanel" aria-label={d.time} hidden={i !== idx}>
+                <h3>{d.title}</h3>
+                <p>{d.body}</p>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -132,22 +133,25 @@ const VOWS = [
   { e: 'sprout',  t: 'It helps you become who you’re becoming.', b: 'It remembers who you were and stays curious about who you want to be. It will never flatten you into an average.' },
 ];
 
-function Vows() {
+// The film (children) stays pinned while the vows scroll past it. No scroll locking.
+export function Vows({ children }) {
   return (
     <section className="vows" id="vows">
-      <div className="container vows-grid">
-        <header className="vows-head">
-          <h2>Five vows it keeps</h2>
-          <p>An angel is only worth having if you can trust it with your whole life. These promises are built into how it’s made, not written into a policy.</p>
+      {children}
+      <div className="vows-track">
+        <header className="vow">
+          <h2>Your angel is truly yours</h2>
+          <p>An agent is only worth having if you can trust it with your whole life. Ours keep that promise.</p>
+          <p className="film-note">
+            Playing here: the real app, with a model on the same Mac. Emails are pasted in; it has no access to your inbox.
+          </p>
         </header>
         <ul className="vow-list">
           {VOWS.map(v => (
-            <li key={v.e}>
-              <window.Emblem name={v.e} />
-              <div>
-                <h3>{v.t}</h3>
-                <p>{v.b}</p>
-              </div>
+            <li className="vow" key={v.e}>
+              <Emblem name={v.e} />
+              <h3>{v.t}</h3>
+              <p>{v.b}</p>
             </li>
           ))}
         </ul>
@@ -156,50 +160,22 @@ function Vows() {
   );
 }
 
-// ---------- How it comes to know you ----------
-function Knowing() {
-  const steps = [
-    { w: 'First', t: 'It watches what you approve.', b: 'Every suggestion you accept or dismiss is recorded. Your approval is the curriculum — it learns from your yes and your no, not from a settings page.' },
-    { w: 'Then', t: 'It asks before it keeps.', b: 'Each night it distills the day into candidate rules, each with evidence and a confidence rating. Nothing is learned in secret: you keep or discard every one.' },
-    { w: 'Always', t: 'It remembers in a file you own.', b: 'preferences.yaml — git-versioned, stamped with when and why it learned each rule. Read it, edit it, delete a line and it forgets. No black box.' },
-  ];
-  return (
-    <section className="knowing" id="knowing">
-      <div className="container">
-        <header className="section-head">
-          <h2>How it comes to know you</h2>
-          <p>Your angel isn’t a chatbot with a memory. It’s a mind shaped around one person — and the mechanism is already running:</p>
-        </header>
-        <div className="know-steps">
-          {steps.map(s => (
-            <div className="know-step" key={s.w}>
-              <span className="w">{s.w}</span>
-              <h3>{s.t}</h3>
-              <p>{s.b}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 // ---------- The product: what is real today ----------
 const REAL = [
-  { t: 'It runs on your machine.', b: 'Open-weight models — a few gigabytes — running locally at over 100 tokens a second on Apple silicon. Your preferences never leave hardware you hold the key to.' },
-  { t: 'It learns, then asks.', b: 'Each night it distills the day into candidate preferences — with evidence and a confidence rating — and asks you before keeping any of them. Nothing learns itself in secret.' },
-  { t: 'It proposes, you dispose.', b: 'It watches your folders and offers actions — file this, remember that — but nothing executes without your approval. Every decision is logged.' },
-  { t: 'It is governed end to end.', b: 'Every tool call passes through Raksha’s governance plane: human approval, credential custody, an immutable audit trail. The angel answers to you alone.' },
+  { t: 'It runs entirely on your machine/Mac.', b: 'The model, the memory and the preferences all live on your own disk. What you tell it is never sent to us, or to a model in the cloud.' },
+  { t: 'You decide the cost.', b: 'No API key, no per-message bill, no subscription. You choose your own model - whether local, VPS, or hosted cloud.' },
+  { t: 'It learns, then asks.', b: 'Every few hours, or whenever you ask, it distills what happened into candidate preferences, with evidence and a confidence rating. You approve each one before it is kept.' },
+  { t: 'It proposes, you dispose.', b: 'It notices new files in a folder you choose and suggests what to do with each. It does not act on them. You decide, and every decision is logged.' },
 ];
 
 const ROADMAP = [
-  { w: 'Now', t: 'macOS, local-first', b: 'A daemon, a CLI, a menu-bar app and a desktop app on your Mac. Nightly reflection, a morning briefing, and preferences you can read and edit.' },
+  { w: 'Now', t: 'macOS, local-first', b: 'A daemon, a CLI, a menu-bar app and a desktop app on your Mac. Regular reflection, a morning briefing, and preferences you can read and edit.' },
   { w: 'Next', t: 'Windows, same brain', b: 'A desktop app for Mac and Windows, with your preference file synced between machines — one you, everywhere.' },
   { w: 'Later', t: 'iPhone & Android', b: 'Companion apps that capture and approve on the go. The brain stays on your node; the phone is your eyes and your veto.' },
   { w: 'Research', t: 'Continual learning', b: 'Distilled principles and eval-gated adapters, so the angel keeps learning without forgetting — with rollback when it gets something wrong.' },
 ];
 
-// Real output from the daemon, recorded on its first night (verbatim, wrapped).
+// Real output from the daemon, recorded on its first night (wrapped; the user's name is changed).
 const TRANSCRIPT = [
   { cmd: 'node src/cli.ts consolidate' },
   { out: 'Consolidation complete: scanned 3 event(s) → 1 candidate preference(s), 0 question(s).' },
@@ -213,26 +189,25 @@ const TRANSCRIPT = [
   { out: 'Accepted — written to preferences.yaml as rule-002.' },
   { gap: true },
   { cmd: 'node src/cli.ts chat "A new file appeared: report-final.pdf. What should I do with it?"' },
-  { out: 'Basil — I can’t verify the file yet. Give me its contents or confirm' },
+  { out: 'Max — I can’t verify the file yet. Give me its contents or confirm' },
   { out: 'it’s the final report, and I’ll check it before acting.' },
 ];
 
 const SPECS = [
   { t: 'One brain, many bodies', b: 'A local daemon holds the model, the memory and the preferences. Every screen — menu bar, desktop app, CLI — is a thin client to it.' },
-  { t: 'preferences.yaml', b: 'Git-versioned and provenance-stamped. Read it, edit it, delete a line and it forgets.' },
+  { t: 'preferences.yaml', b: 'Plain text, stamped with when and why it learned each rule. Edit it, keep it in git, or delete a rule and it forgets.' },
   { t: 'An event log, not a vibe', b: 'Every chat, correction and decision lands in SQLite. Every metric is computed from it — never invented.' },
-  { t: 'Open weights, local', b: 'A multi-billion-parameter model running locally at ~100 tokens a second on Apple silicon, with a long context window.' },
-  { t: 'Governed end to end', b: 'Every tool call passes through the AGP governance plane: human approval, credential custody, immutable audit.' },
+  { t: 'Open weights, local', b: 'A multi-billion-parameter model running locally, at around 80 tokens a second on an M4 Max, with a long context window.' },
+  { t: 'What it cannot see', b: 'It has no access to your inbox, calendar or browser. It sees what you paste in, and the names of new files in the folder you choose.' },
   { t: '21 tests', b: 'The learning loop is covered by an automated suite. npm test, all green.' },
 ];
 
-function Product() {
+export function Product() {
   return (
     <section className="product" id="product">
       <div className="container">
         <header className="section-head">
-          <h2>The first angel is already learning</h2>
-          <p>This isn’t a someday. The first Raksha angel runs on a Mac today — local, open-weight, and learning from its person one correction at a time. Here is what is real already.</p>
+          <h2>Features</h2>
         </header>
         <div className="real-grid">
           {REAL.map(r => (
@@ -259,19 +234,19 @@ function Product() {
             )}</pre>
           </div>
           <figcaption>
-            Real output from the daemon, recorded on its first night. It watched what you approved,
-            distilled a rule, asked before keeping it — and changed how it answers.
+            The daemon watched what you approved,
+            distilled a rule, asked before keeping it, and changed how it answers.
           </figcaption>
         </figure>
-        <ul className="spec-strip">
+        {/* <ul className="spec-strip">
           {SPECS.map(s => (
             <li key={s.t}>
               <h3>{s.t}</h3>
               <p>{s.b}</p>
             </li>
           ))}
-        </ul>
-        <ol className="roadmap">
+        </ul>*/}
+        {/* <ol className="roadmap">
           {ROADMAP.map(s => (
             <li key={s.w}>
               <span className="w">{s.w}</span>
@@ -279,11 +254,41 @@ function Product() {
               <p>{s.b}</p>
             </li>
           ))}
-        </ol>
+        </ol>*/}
       </div>
     </section>
   );
 }
+
+
+// ---------- How it comes to know you ----------
+export function Knowing() {
+  const steps = [
+    { w: 'First', t: 'It watches what you approve.', b: 'Every suggestion you accept or dismiss is recorded. Your approval is the curriculum — it learns from your yes and your no, not from a settings page.' },
+    { w: 'Then', t: 'It asks before it keeps.', b: 'Every few hours it distills what happened into candidate rules, each with evidence and a confidence rating. Nothing is learned in secret: you keep or discard every one.' },
+    { w: 'Always', t: 'It remembers in a file you own.', b: 'preferences.yaml is plain text, stamped with when and why it learned each rule. Read it, edit it, delete a rule and it forgets. No black box.' },
+  ];
+  return (
+    <section className="knowing" id="knowing">
+      <div className="container">
+        <header className="section-head">
+          <h2>How it comes to know you</h2>
+          <p>Your angel isn’t a chatbot with a memory. It’s a mind shaped around one person — and the mechanism is already running:</p>
+        </header>
+        <div className="know-steps">
+          {steps.map(s => (
+            <div className="know-step" key={s.w}>
+              <span className="w">{s.w}</span>
+              <h3>{s.t}</h3>
+              <p>{s.b}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 
 // ---------- The garden ----------
 const VISIONS = [
@@ -295,7 +300,7 @@ const VISIONS = [
   { t: 'Longer lives, remembered.', b: 'Your angel keeps every lesson and promise of a lifetime. It is the long memory of a life that keeps going.' },
 ];
 
-function Garden() {
+export function Garden() {
   return (
     <section className="garden" id="garden">
       <div className="container">
@@ -316,20 +321,20 @@ function Garden() {
       <div className="eden-wrap">
         <img
           className="eden"
-          src="media/garden.jpg"
-          srcSet="media/garden-800.jpg 800w, media/garden.jpg 1280w"
+          src="/media/garden.jpg"
+          srcSet="/media/garden-800.jpg 800w, /media/garden.jpg 1280w"
           sizes="100vw"
           alt="A sunlit city grown over with gardens: wooden pavilions, trees and flowers wound through glass towers under a blue sky"
           loading="lazy" decoding="async"
         />
-        <window.Motes kind="petal" density={0.00004} />
+        <Motes kind="petal" density={0.00004} />
       </div>
     </section>
   );
 }
 
 // ---------- Invitation ----------
-function Invitation() {
+export function Invitation() {
   const [state, setState] = useState('idle');
 
   const submit = async (e) => {
@@ -352,7 +357,7 @@ function Invitation() {
   return (
     <section className="invite" id="invite">
       <div className="container narrow center">
-        <img className="callout-logo" src="media/RakshaLogo-white.svg" alt="" aria-hidden="true" />
+        <img className="callout-logo" src="/media/logo-white.webp" width="64" height="64" loading="lazy" alt="" aria-hidden="true" />
         <h2>Your angel is waiting to meet you</h2>
         <p>We’re putting the first angels in the hands of a small circle — macOS first, local-first always. Leave your email and we’ll write when yours is ready.</p>
         {state === 'sent' ? (
@@ -373,20 +378,18 @@ function Invitation() {
   );
 }
 
-function Footer() {
+export function Footer() {
   return (
     <footer className="foot">
       <div className="container foot-inner">
         <div className="foot-brand">
-          <img className="foot-logo" src="media/RakshaLogo-white.svg" alt="" aria-hidden="true" />
+          <img className="foot-logo" src="/media/logo-white.webp" width="24" height="24" loading="lazy" alt="" aria-hidden="true" />
           <span>Raksha</span>
           <span className="foot-note">रक्षा, Sanskrit for protection.</span>
         </div>
         <div className="foot-links">
-          <a href="pricing.html">Pricing</a>
-          <a href="contribute.html">Contribute</a>
-          <a href="privacy.html">Privacy</a>
-          <a href="terms.html">Terms</a>
+          <a href="/privacy.html">Privacy</a>
+          <a href="/terms.html">Terms</a>
           <a href="https://gwern.net/guardian-angel">Inspired by Gwern’s “Guardian Angels”</a>
           <span>© 2026</span>
         </div>
@@ -394,5 +397,3 @@ function Footer() {
     </footer>
   );
 }
-
-Object.assign(window, { Vision, ADay, Vows, Knowing, Product, Garden, Invitation, Footer });

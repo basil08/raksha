@@ -1,0 +1,31 @@
+---
+import Page from '../layouts/Page.astro';
+---
+<Page title="Contribute">
+  <p class="page-updated">Raksha is built in the open with its first circle. Here is where help moves the needle most.</p>
+
+  <h2>What we need most right now</h2>
+  <ul>
+    <li><strong>Windows testing</strong> — the daemon should run anywhere Node.js does; we need people to try it on Windows.</li>
+    <li><strong>iPhone &amp; Android companions</strong> — thin clients to your node: capture on the go, approve with a tap.</li>
+    <li><strong>Guardian screening ideas</strong> — scam and phishing detection: today you have to paste a message in and ask. Help us do better.</li>
+    <li><strong>Design</strong> — keep the design language honest as new surfaces grow.</li>
+  </ul>
+
+  <h2>Contributing code</h2>
+  <p>If you are a developer, you can check out the project on GitHub: <a href="https://github.com/basil08/raksha">github.com/basil08/raksha</a> — pull requests are welcome, and beta testers are wanted just as much. The areas that exist today:</p>
+  <ul>
+    <li><strong>The daemon</strong> — TypeScript, node:test (21 tests and growing), SQLite event log, the consolidation job.</li>
+    <li><strong>The desktop app</strong> — Tauri shell with a vanilla-JS frontend in the Raksha design language.</li>
+    <li><strong>The menu bar</strong> — a small native Swift app.</li>
+    <li><strong>The model gateway</strong> — open-weight models via an OpenAI-compatible local API, with a stub provider for testing.</li>
+  </ul>
+
+  <h2>The research track</h2>
+  <p>Continual learning is the hard problem we are working on in the open: regular consolidation, human review queues, and eval-gated adapters with rollback.</p>
+
+  <h2>Not a coder?</h2>
+  <p>Use the angel every day and tell us what breaks. Every correction you give it is a bug report for the learning loop — and every dismissed suggestion teaches it something.</p>
+
+  <p><a class="btn btn-gold" href="index.html#invite">Join the first circle</a></p>
+</Page>

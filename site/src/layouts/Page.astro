@@ -1,0 +1,27 @@
+---
+// Shared shell for the plain pages: privacy, terms. Pages named _*.astro are parked: Astro does not publish them.
+import Base from './Base.astro';
+const { title, description, path } = Astro.props;
+const LINKS = [['/', 'Home'], ['/privacy.html', 'Privacy'], ['/terms.html', 'Terms']];
+---
+<Base title={`${title} — Raksha`} description={description} path={path}>
+  <div class="container narrow">
+    <header class="page-top">
+      <a class="brand-link" href="/">
+        <img src="/media/logo-ink.webp" width="30" height="30" alt="" aria-hidden="true" />
+        <span>Raksha</span>
+      </a>
+      <a class="back-link" href="/">← Back to the angel</a>
+    </header>
+
+    <main class="page-body">
+      <h1>{title}</h1>
+      <slot />
+    </main>
+
+    <footer class="page-foot">
+      {LINKS.filter(([, label]) => label !== title).map(([href, label]) => <a href={href}>{label}</a>)}
+      <span>© 2026 Raksha</span>
+    </footer>
+  </div>
+</Base>

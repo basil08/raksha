@@ -1,8 +1,7 @@
-/* global React */
 // Illustration + motion primitives for the landing page. All art is procedural SVG/canvas.
-const { useEffect, useRef, useState, useMemo } = React;
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-function mulberry32(seed) {
+export function mulberry32(seed) {
   return function () {
     seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -11,9 +10,9 @@ function mulberry32(seed) {
   };
 }
 
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function useInView(ref, threshold = 0.2) {
+export function useInView(ref, threshold = 0.2) {
   const [inView, setInView] = useState(false);
   useEffect(() => {
     const el = ref.current;
@@ -26,7 +25,7 @@ function useInView(ref, threshold = 0.2) {
 }
 
 // ---------- Brand mark: halo over a pair of wings ----------
-function HaloMark({ size = 28, color = 'currentColor', halo = 'var(--gold-lt)' }) {
+export function HaloMark({ size = 28, color = 'currentColor', halo = 'var(--gold-lt)' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       <ellipse cx="32" cy="12" rx="13" ry="4" fill="none" stroke={halo} strokeWidth="2.6" />
@@ -40,7 +39,7 @@ function HaloMark({ size = 28, color = 'currentColor', halo = 'var(--gold-lt)' }
 // ---------- Clouds ----------
 // Ellipse clusters pushed through fractal-noise displacement read as painted cumulus.
 // Four stacked passes give underside shadow, mid tone, a sunlit rim and the white body.
-function CloudBank({ seed = 7, count = 24, height = 340, className = '' }) {
+export function CloudBank({ seed = 7, count = 24, height = 340, className = '' }) {
   const blobs = useMemo(() => {
     const r = mulberry32(seed);
     return Array.from({ length: count }, (_, i) => {
@@ -76,7 +75,7 @@ function CloudBank({ seed = 7, count = 24, height = 340, className = '' }) {
 }
 
 // ---------- Particle field: rising light motes or falling petals ----------
-function Motes({ kind = 'light', density = 0.00007, className = '' }) {
+export function Motes({ kind = 'light', density = 0.00007, className = '' }) {
   const ref = useRef(null);
   useEffect(() => {
     if (reducedMotion()) return;
@@ -163,13 +162,8 @@ const EMBLEMS = {
   sprout: <><path d="M24 43 V20 M24 27 C 14 27, 9 19, 9 12 C 17 12, 24 16, 24 27 M24 22 C 33 22, 39 15, 39 8 C 31 8, 24 12, 24 22" /></>,
 };
 
-function Emblem({ name }) {
+export function Emblem({ name }) {
   return (
     <svg className="emblem" viewBox="0 0 48 48" aria-hidden="true">{EMBLEMS[name]}</svg>
   );
 }
-
-Object.assign(window, {
-  mulberry32, reducedMotion, useInView,
-  HaloMark, CloudBank, Motes, Emblem,
-});

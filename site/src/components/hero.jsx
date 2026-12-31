@@ -1,7 +1,7 @@
-/* global React, ReactDOM */
-const { useEffect, useRef, useState } = React;
+import { useEffect, useRef, useState } from 'react';
+import { CloudBank, Motes, reducedMotion } from './art.jsx';
 
-function Nav() {
+export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -15,7 +15,8 @@ function Nav() {
         <a className="nav-brand" href="#top">
           <img
             className="nav-logo"
-            src={scrolled ? 'media/RakshaLogo-ink.svg' : 'media/RakshaLogo-white.svg'}
+            src={scrolled ? '/media/logo-ink.webp' : '/media/logo-white.webp'}
+            width="30" height="30"
             alt=""
             aria-hidden="true"
           />
@@ -23,8 +24,8 @@ function Nav() {
         </a>
         <nav className="nav-links" aria-label="Sections">
           <a href="#vision">Vision</a>
-          <a href="#day">A day</a>
           <a href="#vows">Vows</a>
+          <a href="#day">A day</a>
           <a href="#product">Product</a>
           <a href="#garden">The garden</a>
         </nav>
@@ -41,16 +42,20 @@ const PORTRAIT = '(max-aspect-ratio: 4/5)';
 
 function HeroMedia() {
   const videoRef = useRef(null);
-  const [portrait, setPortrait] = useState(() => window.matchMedia(PORTRAIT).matches);
+  const [portrait, setPortrait] = useState(null) /* unknown until mounted: the server can't see the screen */;
   const [playing, setPlaying] = useState(false);
-  const still = window.reducedMotion();
   const variant = portrait ? 'mobile' : 'desktop';
 
   useEffect(() => {
+    if (reducedMotion() || navigator.connection?.saveData) return; // poster only
     const mq = window.matchMedia(PORTRAIT);
+    // The video is large: let everything the page needs arrive first.
+    const start = () => setPortrait(mq.matches);
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
     const onChange = (e) => setPortrait(e.matches);
     mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    return () => { window.removeEventListener('load', start); mq.removeEventListener('change', onChange); };
   }, []);
 
   useEffect(() => {
@@ -66,15 +71,15 @@ function HeroMedia() {
   return (
     <div className="hero-media" aria-hidden="true">
       <picture>
-        <source media={PORTRAIT} srcSet="media/hero-poster-mobile.jpg" />
-        <img src="media/hero-poster-desktop.jpg" alt="" decoding="async" fetchpriority="high" />
+        <source media={PORTRAIT} srcSet="/media/hero-poster-mobile.webp" />
+        <img src="/media/hero-poster-desktop.webp" width="1920" height="1080" alt="" decoding="async" fetchPriority="high" />
       </picture>
-      {!still && (
+      {portrait !== null && (
         <video
           key={variant}
           ref={videoRef}
           className={playing ? 'on' : ''}
-          src={`media/hero-${variant}.mp4`}
+          src={`/media/hero-${variant}.mp4`}
           autoPlay muted loop playsInline preload="auto"
           disablePictureInPicture
           onPlaying={() => setPlaying(true)}
@@ -84,11 +89,11 @@ function HeroMedia() {
   );
 }
 
-function Hero() {
+export function Hero() {
   const ref = useRef(null);
   // Scroll offset as a CSS var drives the parallax layers without re-rendering.
   useEffect(() => {
-    if (window.reducedMotion()) return;
+    if (reducedMotion()) return;
     let raf = 0;
     const onScroll = () => {
       cancelAnimationFrame(raf);
@@ -105,7 +110,7 @@ function Hero() {
     <section className="hero" id="top" ref={ref}>
       <HeroMedia />
       <div className="hero-scrim" aria-hidden="true" />
-      <window.Motes kind="light" density={0.00003} />
+      <Motes kind="light" density={0.00003} />
 
       <div className="hero-jp" aria-hidden="true">
         <span className="kanji">守護天使</span>
@@ -120,12 +125,12 @@ function Hero() {
         </p>
         <div className="cta-row">
           <a className="btn btn-gold" href="#invite">Ask for an angel</a>
-          <a className="btn btn-glass" href="#product">See what’s real today</a>
+          <a className="btn btn-glass" href="#vows">See features</a>
         </div>
-        <p className="hero-pill">Now running on macOS · local-first · open weights</p>
+        <p className="hero-pill">Runs on your Mac · your data stays there · no API bills</p>
       </div>
 
-      <window.CloudBank className="hero-bank" seed={7} />
+      <CloudBank className="hero-bank" seed={7} />
     </section>
   );
 }
@@ -133,10 +138,11 @@ function Hero() {
 // ---------- Cookie notice (Google Analytics opt-out) ----------
 // Shown once until the visitor chooses; the choice is remembered locally.
 // Analytics only runs for visitors who have not opted out (see privacy.html#cookies).
-function CookieNotice() {
-  const [visible, setVisible] = useState(() => {
-    try { return !localStorage.getItem('raksha-cookie-choice'); } catch { return false; }
-  });
+export function CookieNotice() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    try { setVisible(!localStorage.getItem('raksha-cookie-choice')); } catch {}
+  }, []);
   if (!visible) return null;
   const choose = (v) => {
     try { localStorage.setItem('raksha-cookie-choice', v); } catch {}
@@ -147,7 +153,7 @@ function CookieNotice() {
     <div className="cookie-bar" role="region" aria-label="Cookie notice">
       <p>
         We use cookies for anonymized usage analytics to understand what helps.
-        Opt out anytime — see <a href="privacy.html#cookies">privacy</a>.
+        Opt out anytime — see <a href="/privacy.html#cookies">privacy</a>.
       </p>
       <div className="cookie-actions">
         <button className="cookie-opt" onClick={() => choose('opted-out')}>Opt out</button>
@@ -156,25 +162,3 @@ function CookieNotice() {
     </div>
   );
 }
-
-function App() {
-  return (
-    <>
-      <Nav />
-      <main>
-        <Hero />
-        <window.Vision />
-        <window.ADay />
-        <window.Vows />
-        <window.Knowing />
-        <window.Product />
-        <window.Garden />
-        <window.Invitation />
-      </main>
-      <window.Footer />
-      <CookieNotice />
-    </>
-  );
-}
-
-ReactDOM.createRoot(document.getElementById('root')).render(<App />);

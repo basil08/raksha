@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import { CookieNotice, Hero, Nav } from '../components/hero.jsx';
+import { DemoFilm } from '../components/demo.jsx';
+import { ADay, Footer, Garden, Invitation, Knowing, Product, Vision, Vows } from '../components/sections.jsx';
+
+const DESCRIPTION = 'Raksha is a private AI guardian angel for your Mac. It learns your values and your voice, asks before it keeps a rule, and your data stays with you.';
+const HOME = 'https://getraksha.online/';
+// Structured data for search engines. Only state what is true of the app today.
+const LD = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Organization', '@id': `${HOME}#org`, name: 'Raksha', url: HOME, logo: `${HOME}media/apple-touch-icon.png`, sameAs: ['https://github.com/basil08/raksha'] },
+    { '@type': 'WebSite', '@id': `${HOME}#site`, name: 'Raksha', url: HOME, inLanguage: 'en', publisher: { '@id': `${HOME}#org` } },
+    { '@type': 'SoftwareApplication', name: 'Raksha', url: HOME, description: DESCRIPTION, image: `${HOME}media/og.jpg`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'macOS', license: 'https://www.apache.org/licenses/LICENSE-2.0', publisher: { '@id': `${HOME}#org` } },
+  ],
+};
+---
+<Base title="Raksha: a private AI guardian angel for your Mac" description={DESCRIPTION} path="/">
+  <Fragment slot="head-start">
+  <!-- Google Tag Manager (GTM-NW3VTTRF) — consent-aware loader.
+       Loads immediately for returning visitors who accepted the cookie notice,
+       on "Got it" for new visitors (see hero.jsx CookieNotice), and never for
+       opted-out visitors. Honors the promise in privacy.html#cookies. -->
+  <script is:inline>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    window.__loadGTM = function () {
+      if (window.__gtmLoaded) return;
+      window.__gtmLoaded = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NW3VTTRF';
+      document.head.appendChild(s);
+    };
+    try {
+      if (localStorage.getItem('raksha-cookie-choice') === 'accepted') window.__loadGTM();
+    } catch (e) {}
+  </script>
+  </Fragment>
+  <Fragment slot="head">
+  <!-- Hero posters: fetch the painting up front. -->
+  <link rel="preload" as="image" href="/media/hero-poster-desktop.webp" media="(min-aspect-ratio: 4/5)" fetchpriority="high" />
+  <link rel="preload" as="image" href="/media/hero-poster-mobile.webp" media="(max-aspect-ratio: 4/5)" fetchpriority="high" />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(LD)} />
+  </Fragment>
+
+  <!-- Static copy of the waitlist form so Netlify Forms registers it at deploy time. -->
+  <form name="waitlist" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <input type="email" name="email" />
+    <input name="bot-field" />
+  </form>
+
+  <!-- Section order lives here. Sections without a client: directive ship no JavaScript. -->
+  <Nav client:load />
+  <main>
+    <Hero client:load />
+    <Vision client:visible={{ rootMargin: '200px' }} />
+    <Vows><DemoFilm client:visible={{ rootMargin: '400px' }} /></Vows>
+    <ADay client:visible />
+    <Product />
+    <!-- <Knowing /> -->
+    <Garden client:visible />
+    <Invitation client:idle />
+  </main>
+  <Footer />
+  <CookieNotice client:idle />
+</Base>
