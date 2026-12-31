@@ -73,15 +73,53 @@ async function handleNewFile(memory: Memory, filePath: string) {
   }
 }
 
+class HttpError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+/**
+ * Who may talk to the daemon from a browser. Any website can send requests to
+ * 127.0.0.1, so without this a page you visit could read your chats.
+ * The CLI and menu bar send no Origin header and are unaffected.
+ */
+const APP_ORIGINS = new Set([
+  'tauri://localhost', // macOS app
+  'http://tauri.localhost', // Windows app
+  'https://tauri.localhost',
+  'http://127.0.0.1:1430', // `tauri dev`
+  'http://localhost:1430',
+  ...(process.env.RAKSHA_ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+]);
+
+function assertTrusted(req: IncomingMessage) {
+  // A hostile domain can be pointed at 127.0.0.1, but its Host header gives it away.
+  const host = (req.headers.host ?? '').replace(/:\d+$/, '');
+  if (host !== '127.0.0.1' && host !== 'localhost') throw new HttpError(403, 'unknown host');
+  if (req.headers.origin && !APP_ORIGINS.has(req.headers.origin)) throw new HttpError(403, 'this origin is not allowed');
+}
+
+const MAX_BODY = 1_000_000;
+
 function readBody(req: IncomingMessage): Promise<any> {
   return new Promise((resolve, reject) => {
-    let raw = '';
-    req.on('data', (c) => (raw += c));
+    const chunks: Buffer[] = [];
+    let size = 0;
+    req.on('data', (c: Buffer) => {
+      size += c.length;
+      if (size <= MAX_BODY) chunks.push(c);
+    });
     req.on('end', () => {
+      if (size > MAX_BODY) return reject(new HttpError(413, 'that is too long'));
       try {
-        resolve(raw ? JSON.parse(raw) : {});
-      } catch (e) {
-        reject(e);
+        const body = size ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {};
+        if (!body || typeof body !== 'object') throw new Error();
+        resolve(body);
+      } catch {
+        reject(new HttpError(400, 'the request was not valid JSON'));
       }
     });
     req.on('error', reject);
@@ -91,10 +129,6 @@ function readBody(req: IncomingMessage): Promise<any> {
 function send(res: ServerResponse, code: number, obj: unknown) {
   res.writeHead(code, {
     'content-type': 'application/json',
-    // CORS: the Tauri webview (and any local client) calls this daemon cross-origin
-    'access-control-allow-origin': '*',
-    'access-control-allow-headers': 'content-type',
-    'access-control-allow-methods': 'GET,POST,OPTIONS',
   });
   res.end(JSON.stringify(obj));
 }
@@ -103,15 +137,22 @@ export function startDaemon(opts: { port?: number } = {}): Server {
   const memory = Memory.shared();
   const port = opts.port ?? PORT;
 
+  let sleeping: ReturnType<typeof runConsolidation> | null = null;
+  // The timer and the button share one run, so nothing is learned twice.
+  const consolidateOnce = () => (sleeping ??= runConsolidation(memory).finally(() => { sleeping = null; }));
+
   const server = createServer(async (req, res) => {
-    const url = new URL(req.url ?? '/', `http://${req.headers.host}`);
     try {
+      assertTrusted(req);
+      if (req.headers.origin) {
+        res.setHeader('access-control-allow-origin', req.headers.origin);
+        res.setHeader('access-control-allow-headers', 'content-type');
+        res.setHeader('access-control-allow-methods', 'GET,POST,OPTIONS');
+        res.setHeader('vary', 'origin');
+      }
+      const url = new URL(req.url ?? '/', 'http://127.0.0.1');
       if (req.method === 'OPTIONS') {
-        res.writeHead(204, {
-          'access-control-allow-origin': '*',
-          'access-control-allow-headers': 'content-type',
-          'access-control-allow-methods': 'GET,POST,OPTIONS',
-        });
+        res.writeHead(204);
         return res.end();
       }
       if (req.method === 'GET' && url.pathname === '/health') {
@@ -175,7 +216,7 @@ export function startDaemon(opts: { port?: number } = {}): Server {
         return send(res, ok ? 200 : 404, { ok });
       }
       if (req.method === 'POST' && url.pathname === '/consolidate') {
-        return send(res, 200, await runConsolidation(memory));
+        return send(res, 200, await consolidateOnce());
       }
       if (req.method === 'GET' && url.pathname === '/review') {
         return send(res, 200, memory.pendingCandidates());
@@ -224,7 +265,7 @@ export function startDaemon(opts: { port?: number } = {}): Server {
       }
       return send(res, 404, { error: 'not found' });
     } catch (e: any) {
-      return send(res, 500, { error: String(e?.message ?? e) });
+      return send(res, e instanceof HttpError ? e.status : 500, { error: String(e?.message ?? e) });
     }
   });
 
@@ -242,7 +283,7 @@ export function startDaemon(opts: { port?: number } = {}): Server {
   // without a human.
   const consolidateMs = Number(process.env.RAKSHA_CONSOLIDATE_MS ?? 6 * 3600_000);
   const consolidator = setInterval(() => {
-    runConsolidation(memory).catch((e) => console.error('consolidation failed:', e));
+    consolidateOnce().catch((e) => console.error('consolidation failed:', e));
   }, consolidateMs);
   consolidator.unref?.();
 

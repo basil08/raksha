@@ -87,6 +87,25 @@ export class Memory {
     return row?.ts ?? '';
   }
 
+  /** Oldest events after an id, so a long backlog is worked through in order. */
+  afterId(id: number, limit = 200): EventRow[] {
+    const rows = this.db.prepare('SELECT * FROM events WHERE id > ? ORDER BY id LIMIT ?').all(id, limit) as any[];
+    return rows.map((r) => ({ id: r.id, ts: r.ts, kind: r.kind, payload: JSON.parse(r.payload) }));
+  }
+
+  /**
+   * Last event the sleep job has learned from. Failed runs don't count, so
+   * their events are tried again. An id, not a time: events that arrive while
+   * the model is thinking must not be skipped.
+   */
+  learnedThroughId(): number {
+    let through = 0;
+    for (const r of this.all()) {
+      if (r.kind === 'consolidation_tick' && !r.payload.error) through = Math.max(through, r.payload.through_id ?? r.id);
+    }
+    return through;
+  }
+
   /** Pending review-queue items from consolidation (preferences + questions). */
   pendingCandidates(): EventRow[] {
     return this.all().filter((r) => r.kind === 'candidate' && r.payload.status === 'pending');

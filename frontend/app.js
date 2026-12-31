@@ -47,8 +47,11 @@ function showView(name) {
 
 document.querySelectorAll('.nav-item').forEach((btn) => {
   btn.addEventListener('click', () => {
-    location.hash = btn.dataset.view;
-    showView(btn.dataset.view);
+    // Changing the hash fires hashchange, which shows the view. Only call
+    // showView directly when the hash is already right, or it loads twice.
+    const view = btn.dataset.view;
+    if (location.hash.slice(1) === view) showView(view);
+    else location.hash = view;
   });
 });
 window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
@@ -280,8 +283,9 @@ async function loadPrefs() {
   let prefs;
   try {
     prefs = await api('/preferences');
-  } catch {
-    list.appendChild(el('p', 'empty', 'The daemon is offline.'));
+  } catch (e) {
+    // Say what is wrong: a typo in preferences.yaml is theirs to fix.
+    list.appendChild(el('p', 'empty', e instanceof TypeError ? 'The daemon is offline.' : e.message));
     return;
   }
   $('prefs-count').textContent = prefs.rules.length ? `${prefs.rules.length} learned` : '';

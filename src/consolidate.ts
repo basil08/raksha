@@ -1,6 +1,7 @@
 import { Memory } from './memory.ts';
 import { loadPreferences } from './preferences.ts';
 import { chat, type ChatFn } from './model.ts';
+import type { PreferenceRule } from './types.ts';
 
 /**
  * Consolidation — the agent's "sleep".
@@ -31,6 +32,14 @@ export function isDuplicate(candidate: string, existing: string[]): boolean {
     const union = new Set([...a, ...b]).size;
     return inter / union >= 0.6;
   });
+}
+
+const NEGATIVE = /\b(?:never|don'?t|do not|no longer|stop|avoid|not)\b/i;
+
+/** An existing rule about the same thing that says the opposite. */
+export function findOpposite(text: string, rules: PreferenceRule[]): PreferenceRule | undefined {
+  const topic = (s: string) => s.replace(/\b(?:always|never|don'?t|do not|no longer|stop|avoid|not|please)\b/gi, ' ');
+  return rules.find((r) => NEGATIVE.test(r.text) !== NEGATIVE.test(text) && isDuplicate(topic(text), [topic(r.text)]));
 }
 
 /** Extract the first JSON object from model output (fences, prose around it). */
@@ -64,13 +73,15 @@ export async function runConsolidation(
   memory: Memory,
   chatFn: ChatFn = chat,
 ): Promise<ConsolidationResult> {
-  const since = memory.lastConsolidationTs() || '1970-01-01T00:00:00.000Z';
-  const events = memory
-    .since(since)
-    .filter((e) => ['chat', 'correction', 'suggestion'].includes(e.kind));
+  // Track progress by event id, and only on success, so a model outage or a chat
+  // that arrives mid-run is picked up next time.
+  const since = memory.learnedThroughId();
+  const rows = memory.afterId(since);
+  const throughId = rows.at(-1)?.id ?? since;
+  const events = rows.filter((e) => ['chat', 'correction', 'suggestion'].includes(e.kind));
 
   if (!events.length) {
-    memory.log('consolidation_tick', { scanned: 0, candidates: 0, questions: 0 });
+    memory.log('consolidation_tick', { scanned: 0, candidates: 0, questions: 0, through_id: throughId });
     return { scanned: 0, candidates: 0, questions: 0 };
   }
 
@@ -108,27 +119,36 @@ export async function runConsolidation(
 
   let candidates = 0;
   let questions = 0;
-  for (const c of (parsed.candidates ?? []).slice(0, 5)) {
-    const text = String(c.text ?? '').trim();
-    if (!text || isDuplicate(text, existing)) continue;
+  // What was already offered: don't re-ask what is waiting or was turned down.
+  const offered = memory.recent('candidate', 1000).filter((c) => c.payload.status !== 'accepted').map((c) => String(c.payload.text));
+  const sameSide = (text: string, others: string[]) =>
+    isDuplicate(text, others.filter((o) => NEGATIVE.test(o) === NEGATIVE.test(text)));
+  for (const c of (Array.isArray(parsed.candidates) ? parsed.candidates : []).slice(0, 5)) {
+    const text = String(c?.text ?? '').trim();
+    if (!text || sameSide(text, offered)) continue;
+    // "Always X" is not a duplicate of "Never X": show it, and name the rule it goes against.
+    const opposite = findOpposite(text, prefs.rules);
+    if (!opposite && isDuplicate(text, existing)) continue;
+    offered.push(text);
     const id = memory.countKind('candidate') + 1;
     memory.log('candidate', {
       candidate_id: id,
       type: 'preference',
       text,
       confidence: Math.max(0, Math.min(1, Number(c.confidence) || 0.5)),
-      evidence: String(c.evidence ?? ''),
+      evidence: [String(c.evidence ?? ''), opposite && `Goes against your rule "${opposite.text}"`].filter(Boolean).join('. '),
       status: 'pending',
     });
     candidates++;
   }
-  for (const q of (parsed.questions ?? []).slice(0, 3)) {
-    const text = String(q.text ?? '').trim();
-    if (!text) continue;
+  for (const q of (Array.isArray(parsed.questions) ? parsed.questions : []).slice(0, 3)) {
+    const text = String(q?.text ?? '').trim();
+    if (!text || isDuplicate(text, offered)) continue;
+    offered.push(text);
     const id = memory.countKind('candidate') + 1;
     memory.log('candidate', { candidate_id: id, type: 'question', text, status: 'pending' });
     questions++;
   }
-  memory.log('consolidation_tick', { scanned: events.length, candidates, questions });
+  memory.log('consolidation_tick', { scanned: events.length, candidates, questions, through_id: throughId });
   return { scanned: events.length, candidates, questions };
 }

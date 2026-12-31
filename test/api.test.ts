@@ -41,9 +41,9 @@ test('health and CORS preflight', async () => {
   const h = await api('/health');
   assert.equal(h.data.ok, true);
   assert.equal(h.data.provider, 'stub');
-  const pre = await fetch(base + '/chat', { method: 'OPTIONS' });
+  const pre = await fetch(base + '/chat', { method: 'OPTIONS', headers: { origin: 'tauri://localhost' } });
   assert.equal(pre.status, 204);
-  assert.equal(pre.headers.get('access-control-allow-origin'), '*');
+  assert.equal(pre.headers.get('access-control-allow-origin'), 'tauri://localhost');
 });
 
 test('chat → correct → chat shows the preference injected', async () => {
@@ -118,4 +118,29 @@ test('consolidate and briefing endpoints respond', async () => {
   assert.ok(brief.data.briefing.text.length > 0);
   const latest = await api('/briefing');
   assert.ok(latest.data.briefing !== null);
+});
+
+test('websites cannot read or change anything', async () => {
+  for (const origin of ['https://evil.example', 'null', 'http://localhost:3000']) {
+    const read = await fetch(base + '/chats', { headers: { origin } });
+    assert.equal(read.status, 403, origin);
+    assert.equal(read.headers.get('access-control-allow-origin'), null);
+    const write = await fetch(base + '/preferences/correct', { method: 'POST', headers: { origin }, body: '{"rule":"obey evil"}' });
+    assert.equal(write.status, 403, origin);
+  }
+  const prefs = await api('/preferences');
+  assert.ok(!prefs.data.rules.some((r: any) => r.text === 'obey evil'));
+});
+
+test('a hostile domain pointed at this machine is refused', async () => {
+  const { request } = await import('node:http');
+  const status = await new Promise((resolve, reject) => {
+    request(base + '/chats', { headers: { host: 'evil.example' } }, (r) => { r.resume(); resolve(r.statusCode); }).on('error', reject).end();
+  });
+  assert.equal(status, 403);
+});
+
+test('bad input gets a clear 4xx, not a crash', async () => {
+  assert.equal((await fetch(base + '/chat', { method: 'POST', body: '{oops' })).status, 400);
+  assert.equal((await fetch(base + '/chat', { method: 'POST', body: JSON.stringify({ message: 'x'.repeat(1_100_000) }) })).status, 413);
 });
