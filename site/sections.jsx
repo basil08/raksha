@@ -352,7 +352,7 @@ function Invitation() {
   return (
     <section className="invite" id="invite">
       <div className="container narrow center">
-        <window.HaloMark size={56} color="#FFFFFF" />
+        <img className="callout-logo" src="media/RakshaLogo-white.svg" alt="" aria-hidden="true" />
         <h2>Your angel is waiting to meet you</h2>
         <p>We’re putting the first angels in the hands of a small circle — macOS first, local-first always. Leave your email and we’ll write when yours is ready.</p>
         {state === 'sent' ? (
@@ -378,7 +378,7 @@ function Footer() {
     <footer className="foot">
       <div className="container foot-inner">
         <div className="foot-brand">
-          <window.HaloMark size={22} color="#FFFFFF" />
+          <img className="foot-logo" src="media/RakshaLogo-white.svg" alt="" aria-hidden="true" />
           <span>Raksha</span>
           <span className="foot-note">रक्षा, Sanskrit for protection.</span>
         </div>

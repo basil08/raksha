@@ -100,6 +100,9 @@ h3 { font-family: var(--serif); font-weight: 500; font-size: 26px; line-height: 
 }
 .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 24px; }
 .nav-brand { display: flex; align-items: center; gap: 10px; font: 500 26px/1 var(--serif); }
+.nav-logo { height: 30px; width: auto; display: block; }
+.callout-logo { height: 64px; width: auto; display: inline-block; }
+.foot-logo { height: 24px; width: auto; display: block; }
 .nav-links { display: flex; gap: 32px; font-size: 14.5px; font-weight: 500; }
 .nav-links a { opacity: .82; transition: opacity .2s; }
 .nav-links a:hover { opacity: 1; }
@@ -434,7 +437,7 @@ h3 { font-family: var(--serif); font-weight: 500; font-size: 26px; line-height: 
 /* ---------- Static pages (privacy, terms, pricing, contribute) ---------- */
 .page-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 26px 0; border-bottom: 1px solid var(--line); }
 .brand-link { display: flex; align-items: center; gap: 10px; font: 500 24px/1 var(--serif); color: var(--ink); }
-.brand-link svg { width: 30px; height: 30px; }
+.brand-link svg, .brand-link img { height: 30px; width: auto; }
 .back-link { font: 600 13px var(--sans); color: var(--ink-2); }
 .back-link:hover { color: var(--gold-ink); }
 .page-body { padding: clamp(44px, 6vw, 88px) 0 clamp(40px, 5vw, 64px); }

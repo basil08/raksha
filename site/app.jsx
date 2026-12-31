@@ -13,7 +13,12 @@ function Nav() {
     <div className={`nav ${scrolled ? 'scrolled' : ''}`}>
       <div className="container nav-inner">
         <a className="nav-brand" href="#top">
-          <window.HaloMark size={26} />
+          <img
+            className="nav-logo"
+            src={scrolled ? 'media/RakshaLogo-ink.svg' : 'media/RakshaLogo-white.svg'}
+            alt=""
+            aria-hidden="true"
+          />
           <span>Raksha</span>
         </a>
         <nav className="nav-links" aria-label="Sections">
