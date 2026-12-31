@@ -116,3 +116,10 @@ commercial licenses alongside this one.
 The agent runs locally and sets no cookies; your preferences, logs and
 conversations never leave your machine. The website's privacy policy is at
 [getraksha.online/privacy.html](https://getraksha.online/privacy.html).
+
+## The website
+
+The source for getraksha.online lives in [`site/`](site/) — a pure static
+site (React via CDN + in-browser Babel, no build step). Netlify publishes
+from `site/` per `site/netlify.toml`. The site shares this repo's design
+language and links back to this repository from its Contribute page.

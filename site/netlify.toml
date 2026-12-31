@@ -1,0 +1,13 @@
+# Netlify config for the Raksha website at getraksha.online.
+# Pure static — no build step needed. The site source lives in site/.
+
+[build]
+  base = "site"
+  publish = "."
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
