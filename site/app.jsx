@@ -135,6 +135,7 @@ function CookieNotice() {
   if (!visible) return null;
   const choose = (v) => {
     try { localStorage.setItem('raksha-cookie-choice', v); } catch {}
+    if (v === 'accepted' && typeof window.__loadGTM === 'function') window.__loadGTM();
     setVisible(false);
   };
   return (

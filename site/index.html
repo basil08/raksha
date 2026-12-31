@@ -3,6 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Google Tag Manager (GTM-NW3VTTRF) — consent-aware loader.
+       Loads immediately for returning visitors who accepted the cookie notice,
+       on "Got it" for new visitors (see app.jsx CookieNotice), and never for
+       opted-out visitors. Honors the promise in privacy.html#cookies. -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    window.__loadGTM = function () {
+      if (window.__gtmLoaded) return;
+      window.__gtmLoaded = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NW3VTTRF';
+      document.head.appendChild(s);
+    };
+    try {
+      if (localStorage.getItem('raksha-cookie-choice') === 'accepted') window.__loadGTM();
+    } catch (e) {}
+  </script>
   <title>Raksha: a guardian angel for every person</title>
   <meta name="description" content="Raksha is a mind made in your image. It learns your values and your voice, then watches over you in a world full of machines. The first angel already runs on your Mac — local, open-weight, learning nightly." />
   <meta name="theme-color" content="#2B56B8" />
