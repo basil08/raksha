@@ -1,0 +1,23 @@
+{
+  "name": "raksha-buddy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Raksha Buddy — Phase 0 scaffold: local-first personal agent daemon + CLI + macOS menu bar (getraksha.online)",
+  "scripts": {
+    "daemon": "node src/cli.ts daemon",
+    "chat": "node src/cli.ts chat",
+    "correct": "node src/cli.ts correct",
+    "prefs": "node src/cli.ts prefs",
+    "stats": "node src/cli.ts stats",
+    "app:dev": "tauri dev",
+    "app:build": "tauri build",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "yaml": "^2.6.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

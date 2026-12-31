@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Raksha</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <!-- Left rail -->
+      <aside class="rail">
+        <div class="brand">
+          <svg class="halo" viewBox="0 0 64 64" aria-hidden="true">
+            <ellipse cx="32" cy="15" rx="14" ry="4.5" />
+            <path d="M32 24 L32 52 M32 34 C 24 30, 16 30, 10 34 M32 34 C 40 30, 48 30, 54 34" />
+          </svg>
+          <span class="wordmark">Raksha</span>
+        </div>
+        <p class="rail-sub">रक्षा · protection</p>
+
+        <nav class="nav" aria-label="Views">
+          <button class="nav-item" data-view="today">
+            <span class="nav-mark"></span>Today
+          </button>
+          <button class="nav-item" data-view="chat">
+            <span class="nav-mark"></span>Conversation
+          </button>
+          <button class="nav-item" data-view="learn">
+            <span class="nav-mark"></span>What it knows
+            <span class="nav-badge hidden" id="review-badge"></span>
+          </button>
+        </nav>
+
+        <div class="rail-foot">
+          <div class="status" id="status">
+            <span class="dot"></span>
+            <span id="status-text">connecting…</span>
+          </div>
+          <p class="rail-note">Local-first. Your preferences never leave this machine.</p>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <main class="main">
+        <!-- Today -->
+        <section class="view" id="view-today">
+          <header class="view-head">
+            <p class="eyebrow" id="today-date"></p>
+            <h1 class="greeting">Good morning, Basil.</h1>
+          </header>
+
+          <article class="card briefing-card">
+            <div class="card-head">
+              <h2 class="card-title">Your briefing</h2>
+              <button class="btn-ghost btn-sm" id="briefing-refresh">Write a fresh one</button>
+            </div>
+            <p class="briefing-text" id="briefing-text">Loading your briefing…</p>
+          </article>
+
+          <div class="stats" id="stats">
+            <div class="stat"><span class="stat-num" id="stat-chats">–</span><span class="stat-label">Conversations</span></div>
+            <div class="stat"><span class="stat-num" id="stat-corrections">–</span><span class="stat-label">Corrections</span></div>
+            <div class="stat"><span class="stat-num" id="stat-acceptance">–</span><span class="stat-label">Acceptance</span></div>
+            <div class="stat"><span class="stat-num" id="stat-saves">–</span><span class="stat-label">Proactive saves</span></div>
+          </div>
+
+          <article class="card" id="suggestions-card">
+            <div class="card-head">
+              <h2 class="card-title">Awaiting your word</h2>
+              <span class="card-count" id="suggestions-count"></span>
+            </div>
+            <div id="suggestions-list"></div>
+          </article>
+        </section>
+
+        <!-- Conversation -->
+        <section class="view hidden" id="view-chat">
+          <header class="view-head">
+            <p class="eyebrow">Conversation</p>
+            <h1 class="view-title">Speak, and it listens.</h1>
+          </header>
+          <div class="thread" id="thread"></div>
+          <form class="composer" id="chat-form">
+            <input
+              id="chat-input"
+              type="text"
+              placeholder="Message your angel… standing preferences are woven in automatically"
+              autocomplete="off"
+            />
+            <button type="submit" class="send" aria-label="Send">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 L20 12 M14 6 L20 12 L14 18" /></svg>
+            </button>
+          </form>
+        </section>
+
+        <!-- What it knows -->
+        <section class="view hidden" id="view-learn">
+          <header class="view-head">
+            <p class="eyebrow">What it knows</p>
+            <h1 class="view-title">A mind you can read.</h1>
+            <p class="view-sub">
+              Every preference lives in a file you own, stamped with when and why it learned it.
+              Delete a line and it forgets.
+            </p>
+          </header>
+
+          <article class="card" id="review-card">
+            <div class="card-head">
+              <h2 class="card-title">Awaiting your review</h2>
+              <button class="btn-ghost btn-sm" id="consolidate-btn">Let it sleep &amp; reflect</button>
+            </div>
+            <div id="review-list"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2 class="card-title">Standing preferences</h2>
+              <span class="card-count" id="prefs-count"></span>
+            </div>
+            <div id="prefs-list"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
